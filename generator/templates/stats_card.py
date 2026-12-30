@@ -1,4 +1,4 @@
-"""SVG template: Mission Telemetry stats card (850x180)."""
+"""SVG template: Git Telemetry stats card (850x180)."""
 
 from generator.utils import METRIC_ICONS, METRIC_LABELS, METRIC_COLORS, format_number
 
@@ -21,20 +21,25 @@ def render(stats: dict, metrics: list, theme: dict) -> str:
     for i, key in enumerate(metrics):
         cx = cell_width * i + cell_width / 2
         icon_color = theme.get(METRIC_COLORS.get(key, "synapse_cyan"), "#00d4ff")
-        value = format_number(stats.get(key, 0))
+        value = (f"{stats.get(key, 0):,}".replace(",", ".") if "contributions" in metrics else format_number(stats.get(key, 0)))
         label = METRIC_LABELS.get(key, key.title())
-        icon_path = METRIC_ICONS.get(key, "")
+        icon_path = METRIC_ICONS.get(key, "").replace("currentColor", icon_color)
         delay = f"{i * 0.3}s"
 
-        cells.append(f'''    <g class="metric-cell" transform="translate({cx}, 95)">
-      <g transform="translate(-8, -30) scale(1)">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="{icon_color}" class="metric-icon" style="animation-delay: {delay}">
+        label_lines = label.split("\n")
+        label_svg = "".join(
+            f'<tspan x="0" dy="{0 if n == 0 else 13}" font-size="{11 if n == 0 else 9}">{line}</tspan>'
+            for n, line in enumerate(label_lines)
+        )
+        cells.append(f'''    <g class="metric-cell" transform="translate({cx}, 96)">
+      <g transform="translate(-10, -40) scale(1.25)">
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="{icon_color}" class="metric-icon" style="animation-delay: {delay}">
           {icon_path}
         </svg>
       </g>
-      <text x="0" y="2" text-anchor="middle" fill="{icon_color}" font-size="28" font-weight="bold" font-family="sans-serif" opacity="0.35" filter="url(#num-glow)">{value}</text>
-      <text x="0" y="2" text-anchor="middle" fill="{theme['text_bright']}" font-size="28" font-weight="bold" font-family="sans-serif">{value}</text>
-      <text x="0" y="20" text-anchor="middle" fill="{theme['text_faint']}" font-size="11" font-family="monospace" letter-spacing="1">{label}</text>
+      <text x="0" y="16" text-anchor="middle" fill="{icon_color}" font-size="22" font-weight="bold" font-family="sans-serif" opacity="0.35" filter="url(#num-glow)">{value}</text>
+      <text x="0" y="16" text-anchor="middle" fill="{theme['text_bright']}" font-size="28" font-weight="bold" font-family="sans-serif">{value}</text>
+      <text x="0" y="38" text-anchor="middle" fill="{theme['text_faint']}" font-family="monospace" letter-spacing="1">{label_svg}</text>
     </g>''')
 
         # Vertical divider between cells (not after last)
@@ -69,7 +74,7 @@ def render(stats: dict, metrics: list, theme: dict) -> str:
         fill="{theme['nebula']}" stroke="{theme['star_dust']}" stroke-width="1"/>
 
   <!-- Section title -->
-  <text x="30" y="38" fill="{theme['text_faint']}" font-size="11" font-family="monospace" letter-spacing="3">MISSION TELEMETRY</text>
+  <text x="30" y="38" fill="{theme['text_faint']}" font-size="11" font-family="monospace" letter-spacing="3">GIT TELEMETRY</text>
 
   <!-- Dividers -->
 {dividers_str}
